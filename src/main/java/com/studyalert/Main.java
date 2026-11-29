@@ -13,23 +13,26 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public class Main {
+    private static final Path SETTINGS_FILE = Path.of("settings.properties");
     private static final int CHECK_INTERVAL_MS = 60_000;
     private static final int ALERT_INTERVAL_MINUTES = 3;
     private static final int SNOOZE_MINUTES = 5;
     private static final int SNOOZE_COOLDOWN_MINUTES = 60;
     private static StudyTimer timer;
     private static StudySchedule schedule;
+    private static AppDetector appDetector;
     private static final AlertEscalator escalator = new AlertEscalator(() -> FullScreenNag.show(Main::startStudying, Main::skipBlock));
     private static LocalDateTime lastAlertTime = null;
     private static LocalDateTime snoozeUntil = null;
     private static LocalDateTime lastSnoozeTime = null;
     private static boolean skippedThisBlock = false;
+    private static String caughtApp = null;
     private static JLabel statusLabel;
-
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             try {
-                schedule = StudySchedule.load(Path.of("settings.properties"));
+                schedule = StudySchedule.load(SETTINGS_FILE);
+                appDetector = AppDetector.load(SETTINGS_FILE);
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(null, "Could not read settings.properties:\n" + e.getMessage());
                 System.exit(1);
@@ -45,7 +48,7 @@ public class Main {
                     () -> timeLabel.setText(timer.getTimeText()),
                     () -> {
                         MacAlerts.notify("Study Alert", "Session complete! Take a break.");
-                        lastAlertTime = LocalDateTime.now(); // short break before nagging again
+                        lastAlertTime = LocalDateTime.now();
                     }
             );
             JButton startButton = new JButton("Start studying");
@@ -76,6 +79,7 @@ public class Main {
         escalator.reset();
         lastAlertTime = null;
         snoozeUntil = null;
+        caughtApp = null;
         timer.start();
         updateStatus();
     }
@@ -84,19 +88,32 @@ public class Main {
         FullScreenNag.hide();
         escalator.reset();
         skippedThisBlock = true;
+        caughtApp = null;
         updateStatus();
     }
     private static void checkSchedule() {
         LocalDateTime now = LocalDateTime.now();
-
         if (!schedule.isStudyTime(now)) {
             escalator.reset();
             lastAlertTime = null;
             skippedThisBlock = false;
+            caughtApp = null;
             updateStatus();
             return;
         }
-        if (skippedThisBlock || timer.isRunning()) {
+        if (skippedThisBlock) {
+            return;
+        }
+        String blockedApp = appDetector.findRunningBlockedApp();
+        if (blockedApp != null) {
+            timer.pause();
+            caughtApp = blockedApp;
+            escalator.jumpToMax(blockedApp);
+            lastAlertTime = now;
+            updateStatus();
+            return;
+        }
+        if (timer.isRunning()) {
             return;
         }
         if (snoozeUntil != null && now.isBefore(snoozeUntil)) {
@@ -128,6 +145,8 @@ public class Main {
         String text = "Alert level: " + escalator.getLevel() + " / " + AlertEscalator.MAX_LEVEL;
         if (skippedThisBlock) {
             text += " (skipped this block)";
+        } else if (caughtApp != null) {
+            text += " (caught: " + caughtApp + ")";
         }
         statusLabel.setText(text);
     }

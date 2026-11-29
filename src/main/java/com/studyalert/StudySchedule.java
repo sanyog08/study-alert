@@ -28,6 +28,8 @@ public class StudySchedule {
                 # Times use 24-hour format (19:00 = 7 PM)
                 study.start=19:00
                 study.end=21:00
+                # Apps that trigger the full-screen nag during study time
+                block.apps=Discord,Instagram,TikTok,Snapchat,Reddit
                 """);
         }
         Properties props = new Properties();

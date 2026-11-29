@@ -32,6 +32,11 @@ public class AlertEscalator {
             }
         }
     }
+    public void jumpToMax(String appName) {
+        level = MAX_LEVEL;
+        MacAlerts.speak("Close " + appName + " and go study.");
+        showFullScreen.run();
+    }
     public void reset() {
         level = 0;
     }
