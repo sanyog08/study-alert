@@ -21,6 +21,7 @@ public class Main {
     private static StudyTimer timer;
     private static StudySchedule schedule;
     private static AppDetector appDetector;
+    private static final StudyLog studyLog = new StudyLog(Path.of("study-log.csv"));
     private static final AlertEscalator escalator = new AlertEscalator(() -> FullScreenNag.show(Main::startStudying, Main::skipBlock));
     private static LocalDateTime lastAlertTime = null;
     private static LocalDateTime snoozeUntil = null;
@@ -48,7 +49,8 @@ public class Main {
                     () -> timeLabel.setText(timer.getTimeText()),
                     () -> {
                         MacAlerts.notify("Study Alert", "Session complete! Take a break.");
-                        lastAlertTime = LocalDateTime.now();
+                        studyLog.logSession(StudyTimer.SESSION_MINUTES, true);
+                        lastAlertTime = LocalDateTime.now(); // short break before nagging again
                     }
             );
             JButton startButton = new JButton("Start studying");
@@ -58,17 +60,28 @@ public class Main {
             pauseButton.addActionListener(e -> timer.pause());
             frame.add(pauseButton);
             JButton resetButton = new JButton("Reset");
+            resetButton.addActionListener(e -> {
+                int minutes = timer.getElapsedMinutes();
+                if (minutes >= 1) {
+                    studyLog.logSession(minutes, false);
+                }
+                timer.reset();
+            });
+            frame.add(resetButton);
             resetButton.addActionListener(e -> timer.reset());
             frame.add(resetButton);
             JButton snoozeButton = new JButton("Snooze " + SNOOZE_MINUTES + " min");
             snoozeButton.addActionListener(e -> snooze(frame));
             frame.add(snoozeButton);
+            JButton statsButton = new JButton("Weekly stats");
+            statsButton.addActionListener(e -> StatsWindow.show(frame, studyLog));
+            frame.add(statsButton);
             statusLabel = new JLabel();
             frame.add(statusLabel);
             updateStatus();
             checkSchedule();
             new Timer(CHECK_INTERVAL_MS, e -> checkSchedule()).start();
-            frame.setSize(380, 220);
+            frame.setSize(400, 240);
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
         });
