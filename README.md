@@ -77,6 +77,8 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.studyalert.plist
 - [x] Social media detection
 - [x] Full-screen nag with an escape hatch
 - [x] Auto-start at login
+- [ ] Website blocking
+- [ ] A settings screen instead of a .properties file
 
 ## Author
 
