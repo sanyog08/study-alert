@@ -25,18 +25,31 @@ I lose too much time to social media when I should be studying, and normal remin
 
 ## Setup
 
-Requires macOS and JDK 21 or newer.
+Requires macOS and JDK 26 or newer.
 
 ```bash
 git clone https://github.com/sanyog08/study-alert
 cd study-alert
 ```
 
-Open the project in IntelliJ IDEA (JDK 26 or newer) and let it load the Maven project.
+Open the project in IntelliJ IDEA, then build the jar from the Maven panel with **clean** and **package**.
 
 ## Usage
 
-Run `Main.java` in `src/main/java/com/studyalert/`. A small Study Alert window opens. Alerts and the timer are not built yet.
+Run the app from the project folder:
+
+```bash
+java -jar target/study-alert.jar
+```
+
+Edit `settings.properties` to set your study days, times, and blocked apps.
+
+To start the app automatically at login, edit the paths in `launchd/com.studyalert.plist`, then:
+
+```bash
+cp launchd/com.studyalert.plist ~/Library/LaunchAgents/
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.studyalert.plist
+```
 
 ## Planning
 
@@ -61,9 +74,9 @@ Run `Main.java` in `src/main/java/com/studyalert/`. A small Study Alert window o
 
 ## Roadmap
 
-- [ ] Social media detection
-- [ ] Full-screen nag with an escape hatch
-- [ ] Auto-start at login
+- [x] Social media detection
+- [x] Full-screen nag with an escape hatch
+- [x] Auto-start at login
 
 ## Author
 

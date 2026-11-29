@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.studyalert</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/sanyogiyengar/Library/Java/JavaVirtualMachines/openjdk-27/Contents/Home/bin/java</string>
+        <string>-jar</string>
+        <string>/Users/sanyogiyengar/Documents/study-alert/target/study-alert.jar</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/Users/sanyogiyengar/Documents/study-alert</string>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/tmp/study-alert.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/study-alert.err</string>
+</dict>
+</plist>
