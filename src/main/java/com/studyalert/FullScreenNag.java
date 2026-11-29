@@ -9,25 +9,47 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.GraphicsConfiguration;
+import java.awt.GraphicsDevice;
+import java.awt.GraphicsEnvironment;
 import java.awt.GridBagLayout;
-import java.awt.Toolkit;
+import java.awt.Rectangle;
+import java.util.ArrayList;
+import java.util.List;
 
 public class FullScreenNag {
     public static final String ESCAPE_PHRASE = "I will study later";
-    private static JFrame window = null;
+    private static final List<JFrame> windows = new ArrayList<>();
 
     public static void show(Runnable onStartStudying, Runnable onEscape) {
-        if (window != null) {
+        if (!windows.isEmpty()) {
             return;
         }
-        window = new JFrame();
-        window.setUndecorated(true);
-        window.setAlwaysOnTop(true);
-        window.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-        Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
-        window.setBounds(0, 0, screen.width, screen.height);
+        GraphicsDevice[] screens = GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices();
+        for (GraphicsDevice screen : screens) {
+            GraphicsConfiguration config = screen.getDefaultConfiguration();
+            Rectangle bounds = config.getBounds();
+            JFrame window = new JFrame(config);
+            window.setUndecorated(true);
+            window.setAlwaysOnTop(true);
+            window.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+            window.setBounds(bounds);
+            window.setContentPane(buildContent(onStartStudying, onEscape));
+            window.setVisible(true);
+            window.toFront();
+            windows.add(window);
+        }
+    }
+
+    public static void hide() {
+        for (JFrame window : windows) {
+            window.dispose();
+        }
+        windows.clear();
+    }
+
+    private static JPanel buildContent(Runnable onStartStudying, Runnable onEscape) {
         JPanel content = new JPanel();
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
         content.setOpaque(false);
@@ -63,14 +85,6 @@ public class FullScreenNag {
         JPanel background = new JPanel(new GridBagLayout());
         background.setBackground(new Color(140, 0, 0));
         background.add(content);
-        window.setContentPane(background);
-        window.setVisible(true);
-        window.toFront();
-    }
-    public static void hide() {
-        if (window != null) {
-            window.dispose();
-            window = null;
-        }
+        return background;
     }
 }
