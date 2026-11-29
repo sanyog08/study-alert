@@ -14,7 +14,7 @@ import java.time.format.DateTimeFormatter;
 
 public class Main {
     private static final Path SETTINGS_FILE = Path.of("settings.properties");
-    private static final int CHECK_INTERVAL_MS = 60_000;
+    private static final int CHECK_INTERVAL_MS = 10000;
     private static final int ALERT_INTERVAL_MINUTES = 3;
     private static final int SNOOZE_MINUTES = 5;
     private static final int SNOOZE_COOLDOWN_MINUTES = 60;
@@ -50,7 +50,7 @@ public class Main {
                     () -> {
                         MacAlerts.notify("Study Alert", "Session complete! Take a break.");
                         studyLog.logSession(StudyTimer.SESSION_MINUTES, true);
-                        lastAlertTime = LocalDateTime.now(); // short break before nagging again
+                        lastAlertTime = LocalDateTime.now();
                     }
             );
             JButton startButton = new JButton("Start studying");
