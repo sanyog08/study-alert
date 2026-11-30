@@ -83,3 +83,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.studyalert.plist
 ## Author
 
 [sanyog08 on GitHub](https://github.com/sanyog08)
+
+## Video Walkthrough
+
+[Watch the demo](https://drive.google.com/file/d/1NgSbtEU0y-mpLO6_MHh33tzv85Q4qepX/view?usp=share_link)
