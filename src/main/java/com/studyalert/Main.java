@@ -132,8 +132,7 @@ public class Main {
         if (snoozeUntil != null && now.isBefore(snoozeUntil)) {
             return;
         }
-        boolean dueForAlert = lastAlertTime == null
-                || Duration.between(lastAlertTime, now).toMinutes() >= ALERT_INTERVAL_MINUTES;
+        boolean dueForAlert = lastAlertTime == null || Duration.between(lastAlertTime, now).toMinutes() >= ALERT_INTERVAL_MINUTES;
         if (dueForAlert) {
             escalator.escalate();
             lastAlertTime = now;
